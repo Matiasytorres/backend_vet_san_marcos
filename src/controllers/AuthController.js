@@ -1,4 +1,5 @@
 const authService = require('../services/AuthService');
+const usuariosService = require('../services/UsuariosService');
 
 const registrar = async (req, res) => {
   const datos = await authService.registrar(req.body);
@@ -15,4 +16,10 @@ const me = async (req, res) => {
   res.status(200).json({ usuario });
 };
 
-module.exports = { registrar, login, me };
+
+const actualizarMe = async (req, res) => {
+  const u = await usuariosService.modificar(req.usuario, req.usuario.sub, req.body);
+  res.status(200).json({ usuario: { id: u.id, nombre: u.nombre, email: u.email, rol: u.rol } });
+};
+
+module.exports = { registrar, login, me, actualizarMe };

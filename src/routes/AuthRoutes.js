@@ -53,4 +53,25 @@ router.post('/login', authController.login);
  */
 router.get('/me', verificarToken, authController.me);
 
+/**
+ * @swagger
+ * /api/v1/auth/me:
+ *   patch:
+ *     summary: Editar nombre y correo del usuario autenticado
+ *     tags: [Auth]
+ *     security:
+ *       - bearerAuth: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           example: { "nombre": "Juan Pérez", "email": "juan.nuevo@mail.com" }
+ *     responses:
+ *       200: { description: "Usuario actualizado (id, nombre, email y rol)" }
+ *       400: { description: "Datos inválidos (detalles en el cuerpo)" }
+ *       401: { description: "Token ausente, alterado o vencido" }
+ *       409: { description: "El email ya está registrado" }
+ */
+router.patch('/me', verificarToken, authController.actualizarMe);
+
 module.exports = router;

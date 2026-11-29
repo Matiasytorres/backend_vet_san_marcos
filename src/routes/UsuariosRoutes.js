@@ -68,6 +68,23 @@ router.post('/', verificarToken, soloAdmin, usuariosController.crear);
  *       403: { description: "Intentas modificar la cuenta de otra persona" }
  *       404: { description: "Usuario no encontrado" }
  *       409: { description: "El email ya está registrado" }
+ *   patch:
+ *     summary: Editar nombre y email de un usuario (solo administrador)
+ *     tags: [Usuarios]
+ *     security:
+ *       - bearerAuth: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           example: { "nombre": "Valentina Muñoz", "email": "valentina.nueva@vet.cl" }
+ *     responses:
+ *       200: { description: "Usuario actualizado" }
+ *       400: { description: "Datos inválidos" }
+ *       401: { description: "Token ausente, alterado o vencido" }
+ *       403: { description: "Rol insuficiente" }
+ *       404: { description: "Usuario no encontrado" }
+ *       409: { description: "El email ya está registrado" }
  *   delete:
  *     summary: Desactivar un usuario (eliminación lógica, solo administrador)
  *     tags: [Usuarios]
@@ -82,6 +99,7 @@ router.post('/', verificarToken, soloAdmin, usuariosController.crear);
  */
 router.get('/:id', verificarToken, usuariosController.obtener);
 router.put('/:id', verificarToken, usuariosController.modificar);
+router.patch('/:id', verificarToken, soloAdmin, usuariosController.modificar);
 router.delete('/:id', verificarToken, soloAdmin, usuariosController.desactivar);
 
 /**
