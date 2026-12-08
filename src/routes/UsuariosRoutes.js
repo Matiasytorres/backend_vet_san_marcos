@@ -104,6 +104,26 @@ router.delete('/:id', verificarToken, soloAdmin, usuariosController.desactivar);
 
 /**
  * @swagger
+ * /api/v1/usuarios/{id}/citas:
+ *   get:
+ *     summary: Historial de citas de un usuario (recepcionista y administrador, o el propio usuario)
+ *     description: "Devuelve los datos básicos del usuario, un resumen con el total y la cantidad de citas por estado, y la lista de citas ordenada de la más reciente a la más antigua. Incluye citas de mascotas eliminadas."
+ *     tags: [Usuarios]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - { in: path, name: id, required: true, schema: { type: integer }, example: 2 }
+ *     responses:
+ *       200: { description: "Objeto con usuario, resumen y citas" }
+ *       400: { description: "Identificador inválido" }
+ *       401: { description: "Token ausente, alterado o vencido" }
+ *       403: { description: "Un dueño intenta ver el historial de otra persona" }
+ *       404: { description: "Usuario no encontrado" }
+ */
+router.get('/:id/citas', verificarToken, usuariosController.listarCitas);
+
+/**
+ * @swagger
  * /api/v1/usuarios/{id}/rol:
  *   patch:
  *     summary: Cambiar el rol de un usuario (solo administrador)

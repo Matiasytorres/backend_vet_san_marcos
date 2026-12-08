@@ -2,7 +2,7 @@ const serviciosService = require('../services/ServiciosService');
 
 const listar = async (req, res, next) => {
   try {
-    res.status(200).json(await serviciosService.listar());
+    res.status(200).json(await serviciosService.listar(req.query));
   } catch (e) { next(e); }
 };
 const crear = async (req, res, next) => {

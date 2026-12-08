@@ -1,55 +1,117 @@
-const Servicio = require('../models/ServicioModel');
+const { Op } = require('sequelize');
+const { Servicio, Categoria } = require('../models/index');
 const { ErrorHttp } = require('../utils/errores');
-const { textoEntre, lanzarSiHayErrores } = require('../dto/reglas');
+const { textoEntre, enteroEntre, lanzarSiHayErrores } = require('../dto/reglas');
+
+const PRECIO_MAXIMO = 10000000;
+const incluirCategoria = [{ model: Categoria, as: 'categoria', attributes: ['id', 'nombre'] }];
+const vacio = (v) => v === undefined || v === null || v === '';
 
 const aDto = (s) => ({
-  id: s.id, codigo: s.codigo, nombre: s.nombre, categoria: s.categoria,
-  especie: s.especie, duracion: s.duracion,
-  precio: s.precio, observaciones: s.observaciones,
+  id: s.id,
+  codigo: s.codigo,
+  nombre: s.nombre,
+  categoria_id: s.categoria_id,
+  categoria: s.categoria ? s.categoria.nombre : null,
+  especie: s.especie,
+  duracion: s.duracion,
+  precio: s.precio,
+  observaciones: s.observaciones,
 });
 
-const listar = async () => {
-  const servicios = await Servicio.findAll({ order: [['nombre', 'ASC']] });
+// Acepta 15000 o "15000"; cualquier otra cosa queda como viene y falla la validación
+const leerPrecio = (precio) =>
+  typeof precio === 'string' && precio.trim() !== '' ? Number(precio) : precio;
+
+// RN-16: el precio es un entero mayor a 0
+const validarDatos = ({ nombre, especie, duracion, precio, observaciones }) => {
+  lanzarSiHayErrores([
+    textoEntre(nombre, 'El nombre', 2, 100),
+    textoEntre(especie, 'La especie', 2, 40),
+    textoEntre(duracion, 'La duración', 1, 20),
+    enteroEntre(leerPrecio(precio), 'El precio', 1, PRECIO_MAXIMO),
+    textoEntre(observaciones ?? '', 'Las observaciones', 0, 200),
+  ]);
+};
+
+const errorCategoria = () =>
+  new ErrorHttp(400, 'Los datos enviados no son válidos.', ['La categoría no existe.']);
+
+// Acepta categoria_id (preferido) o categoria con el nombre (compatibilidad con el frontend actual)
+async function resolverCategoriaId({ categoria_id, categoria }) {
+  if (!vacio(categoria_id)) {
+    const id = Number(categoria_id);
+    lanzarSiHayErrores([enteroEntre(id, 'La categoría', 1, 2147483647)]);
+    const existente = await Categoria.findByPk(id);
+    if (!existente) throw errorCategoria();
+    return existente.id;
+  }
+  lanzarSiHayErrores([textoEntre(categoria, 'La categoría', 2, 30)]);
+  const todas = await Categoria.findAll({ attributes: ['id', 'nombre'] });
+  const encontrada = todas.find((c) => c.nombre.toLowerCase() === categoria.trim().toLowerCase());
+  if (!encontrada) throw errorCategoria();
+  return encontrada.id;
+}
+
+// Siguiente SRV-XXX según el mayor código existente (contar filas repetiría códigos tras un borrado)
+const siguienteCodigo = async () => {
+  const existentes = await Servicio.findAll({
+    where: { codigo: { [Op.like]: 'SRV-%' } },
+    attributes: ['codigo'],
+  });
+  const mayor = existentes.reduce((max, s) => {
+    const n = parseInt(s.codigo.slice(4), 10);
+    return Number.isInteger(n) && n > max ? n : max;
+  }, 0);
+  return `SRV-${String(mayor + 1).padStart(3, '0')}`;
+};
+
+// Filtro público: ?categoria_id=3 o ?categoria=Cirugía
+const listar = async (filtros = {}) => {
+  const where = {};
+  if (!vacio(filtros.categoria_id)) {
+    const id = Number(filtros.categoria_id);
+    if (!Number.isInteger(id) || id < 1) throw new ErrorHttp(400, 'El filtro categoria_id no es válido.');
+    where.categoria_id = id;
+  } else if (typeof filtros.categoria === 'string' && filtros.categoria.trim() !== '') {
+    const todas = await Categoria.findAll({ attributes: ['id', 'nombre'] });
+    const encontrada = todas.find((c) => c.nombre.toLowerCase() === filtros.categoria.trim().toLowerCase());
+    if (!encontrada) return [];
+    where.categoria_id = encontrada.id;
+  }
+  const servicios = await Servicio.findAll({ where, include: incluirCategoria, order: [['nombre', 'ASC']] });
   return servicios.map(aDto);
 };
 
-const crear = async ({ nombre, categoria, especie, duracion, precio, observaciones } = {}) => {
-  lanzarSiHayErrores([
-    textoEntre(nombre, 'El nombre', 2, 100),
-    textoEntre(categoria, 'La categoría', 2, 30),
-    textoEntre(especie, 'La especie', 2, 40),
-    textoEntre(duracion, 'La duración', 1, 20),
-  ]);
-  const total = await Servicio.count();
-  const codigo = `SRV-${String(total + 1).padStart(3, '0')}`;
+const crear = async (datos = {}) => {
+  validarDatos(datos);
+  const categoria_id = await resolverCategoriaId(datos);
   const s = await Servicio.create({
-    codigo,
-    nombre: nombre.trim(),
-    categoria: categoria.trim(),
-    especie: especie.trim(),
-    duracion: duracion.trim(),
-    precio: Number(precio) || 0,
-    observaciones: observaciones?.trim() || '',
+    codigo: await siguienteCodigo(),
+    nombre: datos.nombre.trim(),
+    categoria_id,
+    especie: datos.especie.trim(),
+    duracion: datos.duracion.trim(),
+    precio: leerPrecio(datos.precio),
+    observaciones: datos.observaciones?.trim() || '',
   });
-  return aDto(s);
+  return aDto(await Servicio.findByPk(s.id, { include: incluirCategoria }));
 };
 
-const actualizar = async (id, { nombre, categoria, especie, duracion, precio, observaciones } = {}) => {
+const actualizar = async (id, datos = {}) => {
   const s = await Servicio.findByPk(id);
   if (!s) throw new ErrorHttp(404, 'Servicio no encontrado.');
-  lanzarSiHayErrores([
-    textoEntre(nombre, 'El nombre', 2, 100),
-    textoEntre(categoria, 'La categoría', 2, 30),
-    textoEntre(especie, 'La especie', 2, 40),
-    textoEntre(duracion, 'La duración', 1, 20),
-  ]);
+  validarDatos(datos);
+  const categoria_id = await resolverCategoriaId(datos);
   await s.update({
-    nombre: nombre.trim(), categoria: categoria.trim(),
-    especie: especie.trim(), duracion: duracion.trim(),
-    precio: Number(precio) || 0,
-    observaciones: observaciones?.trim() || '',
+    nombre: datos.nombre.trim(),
+    categoria_id,
+    especie: datos.especie.trim(),
+    duracion: datos.duracion.trim(),
+    precio: leerPrecio(datos.precio),
+    observaciones: datos.observaciones?.trim() || '',
   });
-  return aDto(s);
+  return aDto(await Servicio.findByPk(s.id, { include: incluirCategoria }));
 };
 
 const eliminar = async (id) => {

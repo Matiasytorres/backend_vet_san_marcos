@@ -1,7 +1,12 @@
 const usuariosService = require('../services/UsuariosService');
+const citasService = require('../services/CitasService');
 
 const listar = async (req, res) => {
   res.status(200).json(await usuariosService.listar());
+};
+
+const listarCitas = async (req, res) => {
+  res.status(200).json(await citasService.listarPorUsuario(req.usuario, req.params.id));
 };
 
 const crear = async (req, res) => {
@@ -32,4 +37,4 @@ const desactivar = async (req, res) => {
   res.status(204).send();
 };
 
-module.exports = { listar, crear, obtener, modificar, cambiarRol, cambiarEstado, desactivar };
+module.exports = { listar, crear, obtener, modificar, cambiarRol, cambiarEstado, desactivar, listarCitas };

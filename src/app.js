@@ -8,6 +8,7 @@ const usuariosRoutes = require('./routes/UsuariosRoutes');
 const serviciosRoutes = require('./routes/ServiciosRoutes');
 const mascotasRoutes = require('./routes/MascotasRoutes');
 const citasRoutes = require('./routes/CitasRoutes');
+const categoriasRoutes = require('./routes/CategoriasRoutes');
 
 const app = express();
 
@@ -23,6 +24,7 @@ app.use('/api/v1/usuarios', usuariosRoutes);
 app.use('/api/v1/servicios', serviciosRoutes);
 app.use('/api/v1/mascotas', mascotasRoutes);
 app.use('/api/v1/citas', citasRoutes);
+app.use('/api/v1/categorias', categoriasRoutes);
 
 // Siempre al final
 app.use(rutaNoEncontrada);
