@@ -2,16 +2,21 @@ const bcrypt = require('bcryptjs');
 const { Op } = require('sequelize');
 const Usuario = require('../models/UsuarioModel');
 const { ErrorHttp } = require('../utils/errores');
-const { textoEntre, emailValido, opcion, lanzarSiHayErrores } = require('../dto/reglas');
+const {
+  textoEntre, emailValido, telefonoValido, normalizarTelefono, opcion, lanzarSiHayErrores,
+} = require('../dto/reglas');
 
 const ROLES = ['administrador', 'recepcionista', 'dueno_mascota'];
-const ATRIBUTOS = ['id', 'nombre', 'email', 'rol', 'activo', 'createdAt'];
+const ATRIBUTOS = ['id', 'nombre', 'email', 'telefono', 'rol', 'activo', 'createdAt'];
+
+const vacio = (v) => v === undefined || v === null || v === '';
 
 // DTO de salida: nunca incluye password_hash
 const aDto = (u) => ({
   id: u.id,
   nombre: u.nombre,
   email: u.email,
+  telefono: u.telefono,
   rol: u.rol,
   activo: u.activo,
   createdAt: u.createdAt,
@@ -41,10 +46,11 @@ const listar = async () => {
   return usuarios.map(aDto);
 };
 
-const crear = async ({ nombre, email, password, rol } = {}) => {
+const crear = async ({ nombre, email, telefono, password, rol } = {}) => {
   lanzarSiHayErrores([
     textoEntre(nombre, 'El nombre', 2, 100),
     emailValido(email),
+    vacio(telefono) ? '' : telefonoValido(telefono),
     typeof password === 'string' && password.length >= 6 && password.length <= 72
       ? ''
       : 'La contraseña debe tener entre 6 y 72 caracteres.',
@@ -59,6 +65,7 @@ const crear = async ({ nombre, email, password, rol } = {}) => {
   const usuario = await Usuario.create({
     nombre: nombre.trim(),
     email: emailLimpio,
+    telefono: vacio(telefono) ? null : normalizarTelefono(telefono),
     password_hash: await bcrypt.hash(password, 12),
     rol,
   });
@@ -71,8 +78,9 @@ const obtener = async (actor, idTexto) => {
   return aDto(await buscarOFallar(id));
 };
 
-// Solo se aceptan nombre y email (lista blanca); cualquier otro campo se ignora
-const modificar = async (actor, idTexto, { nombre, email } = {}) => {
+// Solo se aceptan nombre, email y teléfono (lista blanca); cualquier otro campo se ignora.
+// Un teléfono vacío o null borra el teléfono guardado.
+const modificar = async (actor, idTexto, { nombre, email, telefono } = {}) => {
   const id = leerId(idTexto);
   verificarAcceso(actor, id);
 
@@ -86,9 +94,17 @@ const modificar = async (actor, idTexto, { nombre, email } = {}) => {
     errores.push(emailValido(email));
     cambios.email = String(email).trim().toLowerCase();
   }
+  if (telefono !== undefined) {
+    if (vacio(telefono)) {
+      cambios.telefono = null;
+    } else {
+      errores.push(telefonoValido(telefono));
+      cambios.telefono = normalizarTelefono(telefono);
+    }
+  }
   lanzarSiHayErrores(errores);
   if (Object.keys(cambios).length === 0) {
-    throw new ErrorHttp(400, 'Debes enviar nombre o email.');
+    throw new ErrorHttp(400, 'Debes enviar nombre, email o telefono.');
   }
 
   const usuario = await buscarOFallar(id);

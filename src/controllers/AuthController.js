@@ -19,7 +19,9 @@ const me = async (req, res) => {
 
 const actualizarMe = async (req, res) => {
   const u = await usuariosService.modificar(req.usuario, req.usuario.sub, req.body);
-  res.status(200).json({ usuario: { id: u.id, nombre: u.nombre, email: u.email, rol: u.rol } });
+  res.status(200).json({
+    usuario: { id: u.id, nombre: u.nombre, email: u.email, telefono: u.telefono, rol: u.rol },
+  });
 };
 
 module.exports = { registrar, login, me, actualizarMe };

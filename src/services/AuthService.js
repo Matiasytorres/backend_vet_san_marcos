@@ -2,12 +2,17 @@ const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const Usuario = require('../models/UsuarioModel');
 const { ErrorHttp } = require('../utils/errores');
-const { textoEntre, emailValido, lanzarSiHayErrores } = require('../dto/reglas');
+const {
+  textoEntre, emailValido, telefonoValido, normalizarTelefono, lanzarSiHayErrores,
+} = require('../dto/reglas');
 
-const registrar = async ({ nombre, email, password } = {}) => {
+const vacio = (v) => v === undefined || v === null || v === '';
+
+const registrar = async ({ nombre, email, telefono, password } = {}) => {
   lanzarSiHayErrores([
     textoEntre(nombre, 'El nombre', 2, 100),
     emailValido(email),
+    vacio(telefono) ? '' : telefonoValido(telefono),
     typeof password === 'string' && password.length >= 6 && password.length <= 72
       ? ''
       : 'La contraseña debe tener entre 6 y 72 caracteres.',
@@ -23,12 +28,19 @@ const registrar = async ({ nombre, email, password } = {}) => {
   const usuario = await Usuario.create({
     nombre: nombre.trim(),
     email: emailLimpio,
+    telefono: vacio(telefono) ? null : normalizarTelefono(telefono),
     password_hash,
     rol: 'dueno_mascota',
   });
 
   // DTO de salida: solo estos campos viajan al cliente
-  return { id: usuario.id, nombre: usuario.nombre, email: usuario.email, rol: usuario.rol };
+  return {
+    id: usuario.id,
+    nombre: usuario.nombre,
+    email: usuario.email,
+    telefono: usuario.telefono,
+    rol: usuario.rol,
+  };
 };
 
 const login = async ({ email, password } = {}) => {
@@ -63,7 +75,7 @@ const login = async ({ email, password } = {}) => {
 const obtenerPerfil = async (id) => {
   const usuario = await Usuario.findOne({
     where: { id, activo: true },
-    attributes: ['id', 'nombre', 'email', 'rol'],
+    attributes: ['id', 'nombre', 'email', 'telefono', 'rol'],
   });
   if (!usuario) throw new ErrorHttp(401, 'Sesión no válida.');
   return usuario;

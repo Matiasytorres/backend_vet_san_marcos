@@ -36,6 +36,18 @@ const lanzarSiHayErrores = (detalles) => {
   if (lista.length > 0) throw new ErrorHttp(400, 'Los datos enviados no son válidos.', lista);
 };
 
+// Celular chileno: +56 9 1234 5678, 56912345678 o 912345678
+const limpiarTelefono = (valor) => String(valor ?? '').replace(/[\s-]/g, '');
+
+const telefonoValido = (valor, nombre = 'El teléfono') =>
+  /^(\+?56)?9\d{8}$/.test(limpiarTelefono(valor))
+    ? ''
+    : `${nombre} debe ser un celular chileno válido (ej: +56 9 1234 5678).`;
+
+// Se guarda siempre como +569XXXXXXXX
+const normalizarTelefono = (valor) => `+56${limpiarTelefono(valor).slice(-9)}`;
+
 module.exports = {
-  textoEntre, enteroEntre, opcion, emailValido, fechaValida, horaValida, lanzarSiHayErrores,
+  textoEntre, enteroEntre, opcion, emailValido, fechaValida, horaValida,
+  telefonoValido, normalizarTelefono, lanzarSiHayErrores,
 };

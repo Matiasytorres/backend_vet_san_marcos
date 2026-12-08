@@ -13,7 +13,7 @@ const { verificarToken } = require('../middleware/AuthMiddleware');
  *       required: true
  *       content:
  *         application/json:
- *           example: { "nombre": "Juan Pérez", "email": "juan@mail.com", "password": "Clave1234" }
+ *           example: { "nombre": "Juan Pérez", "email": "juan@mail.com", "telefono": "+56 9 1234 5678", "password": "Clave1234" }
  *     responses:
  *       201: { description: "Usuario creado (sin contraseña ni hash)" }
  *       400: { description: "Datos inválidos (detalles en el cuerpo)" }
@@ -57,7 +57,7 @@ router.get('/me', verificarToken, authController.me);
  * @swagger
  * /api/v1/auth/me:
  *   patch:
- *     summary: Editar nombre y correo del usuario autenticado
+ *     summary: Editar nombre, correo y teléfono del usuario autenticado
  *     tags: [Auth]
  *     security:
  *       - bearerAuth: []
@@ -65,9 +65,9 @@ router.get('/me', verificarToken, authController.me);
  *       required: true
  *       content:
  *         application/json:
- *           example: { "nombre": "Juan Pérez", "email": "juan.nuevo@mail.com" }
+ *           example: { "nombre": "Juan Pérez", "email": "juan.nuevo@mail.com", "telefono": "+56 9 8765 4321" }
  *     responses:
- *       200: { description: "Usuario actualizado (id, nombre, email y rol)" }
+ *       200: { description: "Usuario actualizado (id, nombre, email, telefono y rol)" }
  *       400: { description: "Datos inválidos (detalles en el cuerpo)" }
  *       401: { description: "Token ausente, alterado o vencido" }
  *       409: { description: "El email ya está registrado" }
