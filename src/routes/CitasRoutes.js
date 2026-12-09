@@ -19,6 +19,22 @@ router.get('/ocupadas', ctrl.listarOcupadas);
 
 /**
  * @swagger
+ * /api/v1/citas/disponibilidad:
+ *   get:
+ *     summary: Nivel de disponibilidad de los próximos 7 días (público; sin datos personales)
+ *     description: "Desde hoy (hora de Chile). El nivel sale de los bloques de 30 min libres del horario de atención: Normal (50% o más libres), Reducida (20% a menos de 50%), Crítica (menos de 20% pero con algún bloque libre) y Sin disponibilidad (ningún bloque libre o clínica cerrada). Las urgencias, que se atienden a cualquier hora, no se cuentan."
+ *     tags: [Citas]
+ *     responses:
+ *       200:
+ *         description: "Lista de 7 días con su nivel"
+ *         content:
+ *           application/json:
+ *             example: [{ "fecha": "2026-12-10", "nivel": "Normal", "libres": 14, "capacidad": 20 }, { "fecha": "2026-12-13", "nivel": "Sin disponibilidad", "libres": 0, "capacidad": 0 }]
+ */
+router.get('/disponibilidad', ctrl.disponibilidad);
+
+/**
+ * @swagger
  * /api/v1/citas:
  *   get:
  *     summary: Listar citas (el dueño ve las de sus mascotas; recepcionista y administrador, todas)

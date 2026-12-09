@@ -2,6 +2,7 @@ const { Op } = require('sequelize');
 const { sequelize, Cita, Mascota, Servicio, Usuario } = require('../models/index');
 const { ErrorHttp } = require('../utils/errores');
 const { ahoraEnChile, estaFueraDeHorario } = require('../utils/horario');
+const { calcularDisponibilidad } = require('../utils/disponibilidad');
 const {
   RECARGO_FUERA_DE_HORARIO, calcularPrecioServicio, tieneRecargoFueraDeHorario,
 } = require('../utils/precios');
@@ -353,7 +354,10 @@ const listarOcupadas = async () => {
     : { fecha: c.fecha, hora: c.hora }));
 };
 
+// Nivel de disponibilidad de cada uno de los próximos días (público)
+const disponibilidad = async () => calcularDisponibilidad(await listarOcupadas());
+
 module.exports = {
   listar, obtener, listarPorUsuario, crear, cambiarEstado,
-  proponerHorario, responderPropuesta, listarOcupadas,
+  proponerHorario, responderPropuesta, listarOcupadas, disponibilidad,
 };

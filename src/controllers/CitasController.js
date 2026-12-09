@@ -29,6 +29,12 @@ const listarOcupadas = async (req, res, next) => {
   catch (e) { next(e); }
 };
 
+const disponibilidad = async (req, res, next) => {
+  try { res.status(200).json(await citasService.disponibilidad()); }
+  catch (e) { next(e); }
+};
+
 module.exports = {
   listar, obtener, crear, cambiarEstado, proponerHorario, responderPropuesta, listarOcupadas,
+  disponibilidad,
 };

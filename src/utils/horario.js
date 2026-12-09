@@ -56,9 +56,9 @@ function estaOcupada(ocupadas, fecha, hora) {
 
 // Bloques de 30 min para una fecha: [{ valor, texto, deshabilitada }]
 // Devuelve [] si es domingo, fecha pasada o inválida. Si es hoy, quita las horas que ya pasaron.
-function horasDelDia(fecha, ocupadas) {
+// 'hoy' es opcional (por defecto, el momento actual en Chile); permite probar la función con una fecha fija.
+function horasDelDia(fecha, ocupadas, hoy = ahoraEnChile()) {
   const horario = HORARIO_ATENCION[diaDeLaSemana(fecha)];
-  const hoy = ahoraEnChile();
   if (!horario || fecha < hoy.fecha) return [];
 
   const horas = [];
@@ -73,7 +73,20 @@ function horasDelDia(fecha, ocupadas) {
   return fecha === hoy.fecha ? horas.filter((h) => h.valor > hoy.hora) : horas;
 }
 
+// Cantidad de bloques de 30 min del horario de atención de esa fecha (0 si la clínica cierra)
+function capacidadDelDia(fecha) {
+  const horario = HORARIO_ATENCION[diaDeLaSemana(fecha)];
+  return horario ? (horario.cierre - horario.apertura) * MINUTOS_DEL_BLOQUE.length : 0;
+}
+
+// 'AAAA-MM-DD' + n días -> 'AAAA-MM-DD'
+function sumarDias(fecha, dias) {
+  const d = new Date(`${fecha}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + dias);
+  return d.toISOString().slice(0, 10);
+}
+
 module.exports = {
   HORARIO_ATENCION, ahoraEnChile, diaDeLaSemana, estaFueraDeHorario,
-  esFueraDeHorario, estaOcupada, horasDelDia,
+  esFueraDeHorario, estaOcupada, horasDelDia, capacidadDelDia, sumarDias,
 };

@@ -186,6 +186,7 @@ sequenceDiagram
 | :--- | :--- | :--- | :--- |
 | Listar citas (todas o propias según rol) | `GET /api/v1/citas` | Autenticado (JWT) | Listo |
 | Consultar bloques horarios ocupados | `GET /api/v1/citas/ocupadas` | Público / Autenticado | Listo |
+| Disponibilidad de los próximos 7 días (`Normal`, `Reducida`, `Crítica`, `Sin disponibilidad`) | `GET /api/v1/citas/disponibilidad` | Público | Listo |
 | Solicitar nueva cita | `POST /api/v1/citas` | `dueno_mascota` | Listo |
 | Cambiar estado / reagendar (valida conflicto `409`) | `PATCH /api/v1/citas/:id/estado` | `administrador`, `recepcionista` | Listo |
 
