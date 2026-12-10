@@ -42,7 +42,34 @@ const crearVacuna = async (req, res) => {
   res.status(201).json(await fichaService.crearVacuna(req.usuario, req.params.id, req.body));
 };
 
+const modificarAtencion = async (req, res) => {
+  res.status(200).json(
+    await fichaService.modificarAtencion(req.usuario, req.params.id, req.params.atencionId, req.body)
+  );
+};
+
+const eliminarAtencion = async (req, res) => {
+  await fichaService.eliminarAtencion(req.usuario, req.params.id, req.params.atencionId);
+  res.status(204).send();
+};
+
+const modificarVacuna = async (req, res) => {
+  res.status(200).json(
+    await fichaService.modificarVacuna(req.usuario, req.params.id, req.params.vacunaId, req.body)
+  );
+};
+
+const eliminarVacuna = async (req, res) => {
+  await fichaService.eliminarVacuna(req.usuario, req.params.id, req.params.vacunaId);
+  res.status(204).send();
+};
+
+const alertasVacunas = async (req, res) => {
+  res.status(200).json(await fichaService.listarAlertasVacunas(req.usuario));
+};
+
 module.exports = {
   listar, obtener, crear, modificar, eliminar,
-  obtenerFicha, listarAtenciones, crearAtencion, listarVacunas, crearVacuna,
+  obtenerFicha, listarAtenciones, crearAtencion, modificarAtencion, eliminarAtencion,
+  listarVacunas, crearVacuna, modificarVacuna, eliminarVacuna, alertasVacunas,
 };

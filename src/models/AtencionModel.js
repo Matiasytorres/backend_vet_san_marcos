@@ -8,6 +8,7 @@ const Atencion = sequelize.define('Atencion', {
   fecha: { type: DataTypes.DATEONLY, allowNull: false },
   motivo: { type: DataTypes.STRING(300), allowNull: false },
   diagnostico: { type: DataTypes.STRING(1000), allowNull: false },
+  tratamiento: {type: DataTypes.STRING(1000), allowNull: false, defaultValue: ''},
   medicamentos: { type: DataTypes.STRING(500), allowNull: false, defaultValue: '' },
   proximo_control: { type: DataTypes.DATEONLY, allowNull: true },
 }, { tableName: 'atenciones', timestamps: true });

@@ -1,7 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const ctrl = require('../controllers/MascotasController');
-const { verificarToken, permitirRoles } = require('../middleware/AuthMiddleware');
+const { verificarToken, permitirRoles, soloAdmin } = require('../middleware/AuthMiddleware');
 
 const soloPersonal = permitirRoles('administrador', 'recepcionista');
 
@@ -35,6 +35,25 @@ const soloPersonal = permitirRoles('administrador', 'recepcionista');
  */
 router.get('/', verificarToken, ctrl.listar);
 router.post('/', verificarToken, ctrl.crear);
+
+/**
+ * @swagger
+ * /api/v1/mascotas/alertas-vacunas:
+ *   get:
+ *     summary: Vacunas vencidas o próximas a vencer (el dueño ve las de sus mascotas; el personal, todas)
+ *     description: "Las vacunas Reemplazadas (ya renovadas con una aplicación más reciente) no generan alertas."
+ *     tags: [Ficha clínica]
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       200:
+ *         description: "Resumen y lista de alertas, de la más urgente a la menos urgente"
+ *         content:
+ *           application/json:
+ *             example: { "generado_el": "2026-12-10", "dias_de_aviso": 30, "resumen": { "vencidas": 1, "por_vencer": 1 }, "alertas": [{ "mascota": { "id": 2, "nombre": "Rocky", "duenio": { "id": 5, "nombre": "María Pérez" } }, "vacuna": { "id": 1, "nombre": "Séxtuple canina", "fecha_aplicacion": "2025-09-20", "proxima_dosis": "2026-09-20" }, "estado": "Vencida", "dias_restantes": -81 }] }
+ *       401: { description: "Token ausente, alterado o vencido" }
+ */
+router.get('/alertas-vacunas', verificarToken, ctrl.alertasVacunas);
 
 /**
  * @swagger
@@ -81,6 +100,8 @@ router.post('/', verificarToken, ctrl.crear);
  *       404: { description: "Mascota no encontrada" }
  *       409: { description: "Tiene citas pendientes o confirmadas" }
  */
+
+
 router.get('/:id', verificarToken, ctrl.obtener);
 router.put('/:id', verificarToken, ctrl.modificar);
 router.delete('/:id', verificarToken, ctrl.eliminar);
@@ -172,5 +193,73 @@ router.post('/:id/atenciones', verificarToken, soloPersonal, ctrl.crearAtencion)
  */
 router.get('/:id/vacunas', verificarToken, ctrl.listarVacunas);
 router.post('/:id/vacunas', verificarToken, soloPersonal, ctrl.crearVacuna);
+
+/**
+ * @swagger
+ * /api/v1/mascotas/{id}/atenciones/{atencionId}:
+ *   parameters:
+ *     - { in: path, name: id, required: true, schema: { type: integer }, example: 1 }
+ *     - { in: path, name: atencionId, required: true, schema: { type: integer }, example: 1 }
+ *   put:
+ *     summary: Modificar una atención (recepcionista y administrador)
+ *     tags: [Ficha clínica]
+ *     security:
+ *       - bearerAuth: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           example: { "motivo": "Rascado de orejas", "diagnostico": "Otitis leve", "tratamiento": "Limpieza ótica diaria", "medicamentos": "Gotas cada 12 hrs", "proximo_control": "2026-12-15" }
+ *     responses:
+ *       200: { description: "Atención actualizada" }
+ *       400: { description: "Datos inválidos" }
+ *       403: { description: "Rol insuficiente" }
+ *       404: { description: "Mascota o atención no encontrada" }
+ *   delete:
+ *     summary: Eliminar una atención (solo administrador)
+ *     tags: [Ficha clínica]
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       204: { description: "Atención eliminada" }
+ *       403: { description: "Rol insuficiente" }
+ *       404: { description: "Mascota o atención no encontrada" }
+ */
+router.put('/:id/atenciones/:atencionId', verificarToken, soloPersonal, ctrl.modificarAtencion);
+router.delete('/:id/atenciones/:atencionId', verificarToken, soloAdmin, ctrl.eliminarAtencion);
+
+/**
+ * @swagger
+ * /api/v1/mascotas/{id}/vacunas/{vacunaId}:
+ *   parameters:
+ *     - { in: path, name: id, required: true, schema: { type: integer }, example: 1 }
+ *     - { in: path, name: vacunaId, required: true, schema: { type: integer }, example: 1 }
+ *   put:
+ *     summary: Modificar una vacuna (recepcionista y administrador)
+ *     tags: [Ficha clínica]
+ *     security:
+ *       - bearerAuth: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           example: { "nombre": "Séxtuple canina", "fecha_aplicacion": "2026-11-20", "proxima_dosis": "2027-11-20" }
+ *     responses:
+ *       200: { description: "Vacuna actualizada" }
+ *       400: { description: "Datos inválidos" }
+ *       403: { description: "Rol insuficiente" }
+ *       404: { description: "Mascota o vacuna no encontrada" }
+ *   delete:
+ *     summary: Eliminar una vacuna (solo administrador)
+ *     tags: [Ficha clínica]
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       204: { description: "Vacuna eliminada" }
+ *       403: { description: "Rol insuficiente" }
+ *       404: { description: "Mascota o vacuna no encontrada" }
+ */
+router.put('/:id/vacunas/:vacunaId', verificarToken, soloPersonal, ctrl.modificarVacuna);
+router.delete('/:id/vacunas/:vacunaId', verificarToken, soloAdmin, ctrl.eliminarVacuna);
 
 module.exports = router;
