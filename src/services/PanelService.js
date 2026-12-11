@@ -42,7 +42,7 @@ function clavePeriodo(fechaStr, agrupar) {
   if (agrupar === 'mes') return `${fechaStr.slice(0, 7)}-01`;
   if (agrupar === 'semana') {
     const fecha = new Date(`${fechaStr}T12:00:00Z`);
-    const diaSemana = fecha.getUTCDay(); // 0 = domingo, 1 = lunes...
+    const diaSemana = fecha.getUTCDay();
     const diffLunes = diaSemana === 0 ? -6 : 1 - diaSemana;
     fecha.setUTCDate(fecha.getUTCDate() + diffLunes);
     return fecha.toISOString().slice(0, 10);
@@ -126,7 +126,7 @@ async function obtenerResumen() {
     Cita.count({ where: { estado: 'Pendiente', fecha: { [Op.gte]: hoy } } }),
     Cita.count({ where: { estado: 'Propuesta', fecha: { [Op.gte]: hoy } } }),
     obtenerCitasOcupadasDesde(hoy, en6Dias),
-    Mascota.count(),
+    Mascota.count({ where: { activo: true } }),
     Mascota.count({
       where: {
         createdAt: {
@@ -227,7 +227,7 @@ async function obtenerItemsCriticos(diasParam) {
     criterios: {
       dias,
       umbral_critico: 0.2,
-      umbral_reducido: 0.4,
+      umbral_reducido: 0.5,
       horas_aviso_pendientes: 48,
       descripcion: 'Un día es Crítica con 20 % o menos de bloques libres y Reducida con menos del 50 %.',
     },
@@ -255,8 +255,8 @@ async function obtenerItemsCriticos(diasParam) {
       estado: c.estado,
       mascota: c.mascota?.nombre || '—',
       servicio: c.servicio?.nombre || '—',
-      propuesta: c.fecha_propuesta
-        ? { fecha: c.fecha_propuesta, hora: c.hora_propuesta }
+      propuesta: c.propuesta_fecha
+        ? { fecha: c.propuesta_fecha, hora: c.propuesta_hora }
         : null,
     })),
   };
