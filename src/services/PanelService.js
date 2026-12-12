@@ -227,7 +227,7 @@ async function obtenerItemsCriticos(diasParam) {
     criterios: {
       dias,
       umbral_critico: 0.2,
-      umbral_reducido: 0.5,
+      umbral_reducido: 0.4,
       horas_aviso_pendientes: 48,
       descripcion: 'Un día es Crítica con 20 % o menos de bloques libres y Reducida con menos del 50 %.',
     },

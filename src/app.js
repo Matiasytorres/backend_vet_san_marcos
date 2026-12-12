@@ -13,7 +13,12 @@ const panelRoutes = require('./routes/PanelRoutes');
 
 const app = express();
 
-app.use(cors());
+const origenesPermitidos = (process.env.CORS_ORIGINS || 'http://localhost:5173')
+  .split(',')
+  .map((o) => o.trim())
+  .filter(Boolean);
+
+app.use(cors({ origin: origenesPermitidos }));
 app.use(express.json());
 
 app.use('/api/docs', swaggerUi.serve, swaggerUi.setup(specs));
