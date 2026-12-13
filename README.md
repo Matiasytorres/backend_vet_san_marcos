@@ -5,6 +5,7 @@ API RESTful para el sistema de gestión integral de la Veterinaria San Marcos, d
 ## Enlaces del proyecto y despliegue
 - **Repositorio Frontend:** https://github.com/ItaloCarmonaM/Ev2_vet_san_marcos
 - **API Base URL (AWS EC2):** `http://3.229.45.167:3000/api/v1`
+- Documentación API (Swagger): http://3.229.45.167:3000/api/docs/
 
 ## Integrantes
 - Ítalo Carmona (`ItaloCarmonaM`)
